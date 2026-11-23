@@ -2,12 +2,14 @@
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { clsxm, focusRing } from '@afilmory/utils'
+import type { FeatureCollection } from 'geojson'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { MapRef } from 'react-map-gl/maplibre'
 import Map from 'react-map-gl/maplibre'
 
 import { siteConfig } from '~/config'
 import { getMapStyle } from '~/lib/map/style'
+import { mapLibreWorkerUrl } from '~/lib/map/worker'
 import { calculateMapBounds } from '~/lib/map-utils'
 import type { PhotoMarker } from '~/types/map'
 
@@ -31,7 +33,7 @@ export interface PureMaplibreProps {
   }
   markers?: PhotoMarker[]
   selectedMarkerId?: string | null
-  geoJsonData?: GeoJSON.FeatureCollection
+  geoJsonData?: FeatureCollection
   onMarkerClick?: (marker: PhotoMarker) => void
   onGeoJsonClick?: React.ComponentProps<typeof Map>['onClick']
   onGeolocate?: (longitude: number, latitude: number) => void
@@ -229,6 +231,7 @@ export const Maplibre = ({
         {...viewState}
         style={{ width: '100%', height: '100%' }}
         mapStyle={getMapStyle()}
+        workerUrl={mapLibreWorkerUrl}
         projection={projection}
         attributionControl={false}
         interactiveLayerIds={geoJsonData ? ['data'] : undefined}

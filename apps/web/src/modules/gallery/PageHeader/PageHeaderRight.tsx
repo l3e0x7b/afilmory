@@ -20,7 +20,9 @@ import { useMobile } from '~/hooks/useMobile'
 import { authApi, canAccessDashboard } from '~/lib/api/auth'
 
 import { UserAvatar } from '../../social/comments/UserAvatar'
+import { useEffectiveViewMode } from '../canvas/useEffectiveViewMode'
 import { ViewPanel } from '../panels/ViewPanel'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { ActionIconButton, resolveSocialUrl } from './utils'
 
 export const PageHeaderRight = () => {
@@ -79,6 +81,8 @@ export const PageHeaderRight = () => {
           </DesktopViewButton>
         )}
 
+        <LanguageSwitcher />
+
         {isMobile && <MoreActionMenu />}
       </div>
 
@@ -95,7 +99,8 @@ export const PageHeaderRight = () => {
 const MoreActionMenu = () => {
   const { t } = useTranslation()
   const [isLocking, setIsLocking] = useState(false)
-  const [settings, setSettings] = useAtom(gallerySettingAtom)
+  const setSettings = useSetAtom(gallerySettingAtom)
+  const viewMode = useEffectiveViewMode()
 
   const githubUrl
     = siteConfig.social && siteConfig.social.github
@@ -128,7 +133,7 @@ const MoreActionMenu = () => {
             <i className="i-mingcute-grid-line text-base" />
             {t('gallery.view.masonry')}
           </span>
-          {settings.viewMode === 'masonry' && <i className="i-mingcute-check-line text-base" />}
+          {viewMode === 'masonry' && <i className="i-mingcute-check-line text-base" />}
         </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => setSettings(prev => ({ ...prev, viewMode: 'list' }))}
@@ -138,7 +143,7 @@ const MoreActionMenu = () => {
             <i className="i-mingcute-list-ordered-line text-base" />
             {t('gallery.view.list')}
           </span>
-          {settings.viewMode === 'list' && <i className="i-mingcute-check-line text-base" />}
+          {viewMode === 'list' && <i className="i-mingcute-check-line text-base" />}
         </DropdownMenuItem>
 
         {(githubUrl || twitterUrl || hasRss) && <DropdownMenuSeparator />}
@@ -174,7 +179,9 @@ const MoreActionMenu = () => {
             <DropdownMenuItem
               disabled={isLocking}
               onClick={async () => {
-                if (isLocking) return
+                if (isLocking) {
+                  return
+                }
                 setIsLocking(true)
                 try {
                   const res = await fetch('/api/lock', { method: 'POST' })
@@ -182,7 +189,8 @@ const MoreActionMenu = () => {
                     window.location.href = '/'
                     return
                   }
-                } catch {
+                }
+                catch {
                   // 请求失败，恢复按钮状态
                 }
                 setIsLocking(false)
